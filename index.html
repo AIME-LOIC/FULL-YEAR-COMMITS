@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Image Board</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #0b0f19;
+  font-family: system-ui, sans-serif;
+}
+
+#grid {
+  column-count: 5;
+  column-gap: 14px;
+  padding: 14px;
+}
+
+@media (max-width: 1400px) { #grid { column-count: 4; } }
+@media (max-width: 1000px) { #grid { column-count: 3; } }
+@media (max-width: 700px)  { #grid { column-count: 2; } }
+@media (max-width: 420px)  { #grid { column-count: 1; } }
+
+.card {
+  break-inside: avoid;
+  margin-bottom: 14px;
+  position: relative;
+}
+
+.card img {
+  width: 100%;
+  border-radius: 16px;
+  display: block;
+  transition: transform .4s ease, opacity .4s ease;
+  opacity: 0;
+}
+
+.card img.loaded {
+  opacity: 1;
+}
+
+.card:hover img {
+  transform: scale(1.03);
+}
+
+#loader {
+  height: 200px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="grid"></div>
+<div id="loader"></div>
+
+<script>
+/*
+  Pinterest-style image board
+  - Images only
+  - No login
+  - Infinite loading
+  - Online image source
+*/
+
+const grid = document.getElementById("grid");
+const loader = document.getElementById("loader");
+let page = 1;
+let loading = false;
+
+function createCard(src) {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const img = document.createElement("img");
+  img.src = src;
+  img.loading = "lazy";
+
+  img.onload = () => img.classList.add("loaded");
+
+  card.appendChild(img);
+  grid.appendChild(card);
+}
+
+function loadImages(count = 15) {
+  if (loading) return;
+  loading = true;
+
+  for (let i = 0; i < count; i++) {
+    const seed = `${Date.now()}-${Math.random()}`;
+    const width = 500 + Math.floor(Math.random() * 400);
+    const height = 600 + Math.floor(Math.random() * 600);
+    const url = `https://picsum.photos/${width}/${height}?random=${seed}`;
+    createCard(url);
+  }
+
+  page++;
+  loading = false;
+}
+
+// Initial load
+loadImages(30);
+
+// Infinite scroll
+const observer = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) {
+    loadImages(20);
+  }
+}, { threshold: 1 });
+
+observer.observe(loader);
+
+// Optional auto-refresh every 3 hours (visual refresh)
+setInterval(() => {
+  grid.innerHTML = "";
+  loadImages(30);
+}, 3 * 60 * 60 * 1000);
+</script>
+
+<!-- BUILD_TIME -->
+</body>
+</html>
